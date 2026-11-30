@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.authentication import SessionAuthentication
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.decorators import (
     api_view, authentication_classes, permission_classes,
 )
@@ -13,7 +13,7 @@ from main.serializers import AchievementSerializer, ExperienceSerializer, Projec
 
 # Achievement Functions
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrReadOnly])
 def achievement_list(request):
     if request.method in ("GET", "HEAD"):
@@ -31,7 +31,7 @@ def achievement_list(request):
     return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 @api_view(["GET", "HEAD", "PUT", "PATCH", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrEditorOrReadOnly])
 def achievement_detail(request, achievement_id):
     achievement = get_object_or_404(Achievement.objects.prefetch_related("flamed_by"), pk=achievement_id,)
@@ -54,7 +54,7 @@ def achievement_detail(request, achievement_id):
     return Response(serializer.data)
 
 @api_view(["POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsAuthenticated])
 def achievement_flame(request, achievement_id):
     achievement = get_object_or_404(Achievement, pk=achievement_id)
@@ -68,7 +68,7 @@ def achievement_flame(request, achievement_id):
 
 # Experience Functions
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrReadOnly])
 def experience_list(request):
     if request.method in ("GET", "HEAD"):
@@ -86,7 +86,7 @@ def experience_list(request):
     return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 @api_view(["GET", "HEAD", "PUT", "PATCH", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrEditorOrReadOnly])
 def experience_detail(request, experience_id):
     experience = get_object_or_404(Experience.objects.prefetch_related("starred_by"), pk=experience_id,)
@@ -109,7 +109,7 @@ def experience_detail(request, experience_id):
     return Response(serializer.data)
 
 @api_view(["POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsAuthenticated])
 def experience_star(request, experience_id):
     experience = get_object_or_404(Experience, pk=experience_id)
@@ -122,14 +122,14 @@ def experience_star(request, experience_id):
 
 # Project Functions
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrReadOnly])
 def project_list(request):
     if request.method in ("GET", "HEAD"):
         projects = Project.objects.order_by("name", "id")
         name = request.query_params.get("name", "").strip()
         if name:
-            projects = projects.filter(title__icontains=name)
+            projects = projects.filter(name__icontains=name)
         serializer = ProjectSerializer(
             projects, many=True, context={"request": request},
         )
@@ -140,7 +140,7 @@ def project_list(request):
     return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 @api_view(["GET", "HEAD", "PUT", "PATCH", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsPortfolioOwnerOrEditorOrReadOnly])
 def project_detail(request, project_id):
     project = get_object_or_404(Project.objects, pk=project_id,)
@@ -164,6 +164,7 @@ def project_detail(request, project_id):
 
 
 @api_view(["POST"])
+@authentication_classes([TokenAuthentication, SessionAuthentication])
 @permission_classes([IsAuthenticated])
 def api_logout(request):
     if request.auth:

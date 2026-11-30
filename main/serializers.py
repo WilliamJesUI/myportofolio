@@ -62,6 +62,8 @@ class AchievementSerializer(serializers.ModelSerializer):
         return strip_tags(value)
 
     def validate_thumbnail(self, value):
+        if value is None:
+            return value
         return strip_tags(value)
 
     def get_flame_count(self, obj):
@@ -93,7 +95,11 @@ class ProjectSerializer(serializers.ModelSerializer):
         return strip_tags(value)
 
     def validate_thumbnail(self, value):
+        if value is None:
+            return value
         return strip_tags(value)
 
     def validate_download_url(self, value):
+        if value is None:
+            return value
         return strip_tags(value)
